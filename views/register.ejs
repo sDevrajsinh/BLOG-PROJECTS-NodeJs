@@ -28,7 +28,18 @@
         <h1>Create Account</h1>
         <p class="auth-subtitle">Join our blogging community</p>
 
-        <% if (typeof error !== 'undefined' && error) { %>
+        <% if (typeof errors != 'undefined') { %>
+          <% errors.forEach(function(error) { %>
+            <div class="error-message"><%= error.msg %></div>
+          <% }); %>
+        <% } %>
+        <% if (success_msg != '') { %>
+          <div class="success-message"><%= success_msg %></div>
+        <% } %>
+        <% if (error_msg != '') { %>
+          <div class="error-message"><%= error_msg %></div>
+        <% } %>
+        <% if (error != '') { %>
           <div class="error-message"><%= error %></div>
         <% } %>
 

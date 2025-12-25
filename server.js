@@ -1,6 +1,6 @@
 require('dotenv').config();
 const express = require('express');
-const cookieParser = require('cookie-parser');
+
 const connectDB = require('./config/db');
 
 // Import routes
@@ -14,9 +14,41 @@ const app = express();
 connectDB();
 
 // Middleware
+const session = require('express-session');
+const passport = require('passport');
+const flash = require('connect-flash');
+
+// Passport config
+require('./config/passport')(passport);
+
+// Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(cookieParser());
+
+// Express session
+app.use(
+  session({
+    secret: process.env.SESSION_SECRET || 'secret',
+    resave: true,
+    saveUninitialized: true
+  })
+);
+
+// Passport middleware
+app.use(passport.initialize());
+app.use(passport.session());
+
+// Connect flash
+app.use(flash());
+
+// Global variables
+app.use((req, res, next) => {
+  res.locals.success_msg = req.flash('success_msg');
+  res.locals.error_msg = req.flash('error_msg');
+  res.locals.error = req.flash('error');
+  res.locals.user = req.user || null;
+  next();
+});
 
 // Static files
 app.use(express.static('public'));
